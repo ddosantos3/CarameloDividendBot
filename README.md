@@ -21,13 +21,35 @@ produzir um parecer estratégico.
 python -m venv .venv
 # Windows PowerShell:
 .venv\Scripts\Activate.ps1
+````markdown
+# CarameloDividendBot
+
+CarameloDividendBot é um bot em Python para monitorar e analisar ativos (ações e fundos imobiliários) com foco em renda por dividendos na B3. O projeto coleta dados de mercado, aplica filtros e regras específicas (inspiradas em Bazin/Bassi), gera relatórios e pode enviar esses relatórios por e-mail.
+
+## Tecnologias e dependências
+
+- Python 3.11+
+- yfinance (preços e dividendos via Yahoo Finance)
+- pandas
+- openai (apenas quando o agente IA for utilizado)
+- python-dotenv (configuração via `.env`)
+- fastapi + uvicorn (se desejar rodar como API)
+
+## Configuração (Instalação)
+
+1. Crie e ative o ambiente virtual
+
+```bash
+python -m venv .venv
+# Windows PowerShell:
+.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
 
 2. Configure o `.env`
 
 ```bash
-cp .env.example .env
+copy .env.example .env
 # edite .env e coloque:
 # - OPENAI_API_KEY
 # - opcionais: ajustes de DY, limites de universo, etc.
@@ -45,20 +67,15 @@ python -m app.main
 uvicorn app.server:app --reload
 ```
 
-Endpoint para testar envio de e-mail:
+### API e endpoints
 
-- `POST /email/test` → roda a análise e tenta enviar o relatório por e-mail (usa as configs do `.env`). Retorna status OK ou erro de SMTP.
+- `POST /email/test` → inicia a análise e tenta enviar o relatório por e-mail (usando as configurações do `.env`). Retorna status OK ou erro de SMTP.
 
-## Aviso importante
+## Aviso legal
 
-Este projeto é educacional/didático e não constitui recomendação de investimento.
-Use como ferramenta de estudo e pesquisa. Sempre confira:
+Este projeto é educacional/didático e não constitui recomendação de investimento. Use como ferramenta de estudo e pesquisa. Sempre confira relatórios e balanços das empresas, além de avaliar o seu perfil e objetivos.
 
-- Relatórios gerenciais dos FIIs
-- Balanços das empresas
-- Seu perfil de risco e objetivos pessoais
-
-## Envio diário por e-mail (opcional)
+## Envio por e-mail (opcional)
 
 Preencha no `.env`:
 
@@ -73,9 +90,35 @@ SMTP_USERNAME="seu_usuario_smtp"
 SMTP_PASSWORD="sua_senha_smtp"
 ```
 
-Ao rodar `python -m app.main`, o bot gera o relatório HTML e tenta enviar usando SMTP (STARTTLS).
-## O que mudou
+Ao rodar `python -m app.main`, o bot gera o relatório e, se `EMAIL_ENABLED=true`, tentará enviar por SMTP.
 
-- Universo de ações/FIIs vem automaticamente da composição do IBOV/IFIX na Wikipedia (fallback interno curto caso a página mude), eliminando necessidade de token pago.
-- Dados de preço/dividendos vêm via Yahoo Finance (gratuito). Os filtros seguem Bazin/Bassi ajustados para Selic alta (~15% em 2025): piso de DY mais rígido, histórico (5 anos para ações, 3 para FIIs) e foco em setores previsíveis.
-- O agente de IA gera relatório com compra/manutenção/venda, calcula preço justo aproximado (Bazin) e sugere alocação entre ações e FIIs.
+## Alterações importantes
+
+- O universo de ativos é extraído automaticamente da composição do IBOV/IFIX (com fallback interno).
+- Preços e dividendos via Yahoo Finance.
+- Filtros inspirados em Bazin/Bassi, ajustáveis via configuração.
+- Agente IA para elaborar pareceres e sumarizar análises (dependendo do token OpenAI configurado).
+
+## Estrutura do repositório
+
+- `app/` - Código-fonte principal
+	- `ai/` - Agente de IA e integrações (OpenAI)
+	- `core/` - Regras, filtros e modelos de dados
+	- `data/` - Arquivos de universo (ex.: `universe_fiis.txt`)
+	- `data_providers/` - Clientes e adaptadores (Yahoo, BRAPI)
+	- `services/` - Lógica de negócios: análise, envio de e-mails, etc.
+
+## Como contribuir
+
+- Abra issues para bugs e features
+- Use branches com nome descritivo: `feature/<nome>` ou `fix/<assunto>`
+- Testes e linting são bem-vindos
+
+## Segurança
+
+- Não compartilhe o `.env`. Ele deve conter chaves e credenciais (tokens, SMTP credentials).
+- Se chaves foram publicadas acidentalmente, revoque e gere novas chaves imediatamente.
+
+## Licença
+
+Distribuído sob a licença MIT — veja `LICENSE`.

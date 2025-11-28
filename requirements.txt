@@ -1,0 +1,6 @@
+requests
+yfinance
+python-dotenv
+openai>=1.50.0
+fastapi
+uvicorn
